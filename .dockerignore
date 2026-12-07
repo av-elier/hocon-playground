@@ -1,0 +1,10 @@
+.git
+.github
+.deepsec
+.bloop
+findings
+logs
+target
+RUNNING_PID
+build.log
+README.md
