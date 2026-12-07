@@ -15,6 +15,10 @@ class HomeController @Inject()(cc: ControllerComponents) extends AbstractControl
     Ok(views.html.index())
   }
 
+  def healthz() = Action {
+    Ok("OK\n")
+  }
+
   val confResolverOptions = ConfigResolveOptions.noSystem()
 
   private val MaxHoconInputBytes = 100 * 1024L
