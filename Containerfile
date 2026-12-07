@@ -10,7 +10,7 @@ RUN sbt update
 COPY app/ ./app/
 COPY conf/ ./conf/
 COPY public/ ./public/
-RUN sbt stage
+RUN sbt stage && chmod 0755 /hocon-playground/target/universal/stage/bin/hocon-playground
 
 FROM docker.io/library/eclipse-temurin:11-jre-jammy
 
@@ -22,7 +22,7 @@ RUN groupadd --gid "${APP_UID}" "${APP_USER}" \
 
 WORKDIR /app
 
-COPY --from=builder --chown=${APP_UID}:${APP_UID} /hocon-playground/target/universal/stage /app
+COPY --from=builder /hocon-playground/target/universal/stage /app
 
 USER ${APP_UID}:${APP_UID}
 
