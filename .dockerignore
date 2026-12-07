@@ -1,0 +1,13 @@
+*
+!build.sbt
+!project/
+project/**
+!project/build.properties
+!project/*.sbt
+!project/*.scala
+!app/
+!app/**
+!conf/
+!conf/**
+!public/
+!public/**
