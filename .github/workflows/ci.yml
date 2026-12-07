@@ -105,21 +105,17 @@ jobs:
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: 'v3.1.6'
+          cosign-release: 'v2.6.6'
 
       # Keyless signing with the job's OIDC token (Fulcio certificate, Rekor log
-      # entry). Both flags are required for the classic <digest>.sig tag layout that
-      # the Kyverno verifyImages policy reads: cosign v3 would otherwise write an OCI
-      # 1.1 referrer bundle. They also select the public Fulcio and the Rekor v1 API
-      # (rekor.sigstore.dev) instead of a TUF signing config.
+      # entry at rekor.sigstore.dev). cosign v2 writes the classic <digest>.sig tag
+      # that the Kyverno verifyImages policy reads; cosign v3 would default to an
+      # OCI 1.1 referrer bundle instead.
       - name: Sign published image (keyless, by digest)
         env:
           IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          cosign sign --yes \
-            --use-signing-config=false \
-            --new-bundle-format=false \
-            "ghcr.io/av-elier/hocon-playground@${IMAGE_DIGEST}"
+          cosign sign --yes "ghcr.io/av-elier/hocon-playground@${IMAGE_DIGEST}"
 
       # Fails the job if the certificate was not issued to the identity pinned by
       # the Kyverno policy (issuer and subject below).
@@ -130,7 +126,6 @@ jobs:
           CERT_SUBJECT: https://github.com/av-elier/hocon-playground/.github/workflows/ci.yml@refs/heads/master
         run: |
           cosign verify \
-            --new-bundle-format=false \
             --certificate-oidc-issuer "${CERT_ISSUER}" \
             --certificate-identity "${CERT_SUBJECT}" \
             "ghcr.io/av-elier/hocon-playground@${IMAGE_DIGEST}"
